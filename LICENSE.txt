@@ -1,0 +1,5 @@
+TRIAGEOPS Lite — MIT License
+© 2026 Gussform
+
+Free starter n8n workflow licensed under MIT. See UPGRADE-TO-PRO.md for the full commercial bundle.
+© 2026 Gussform

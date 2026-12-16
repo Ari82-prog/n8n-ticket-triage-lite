@@ -1,0 +1,102 @@
+{
+  "name": "TRIAGEOPS Lite \u2014 Support Ticket Ingest & Normalizer (Gussform)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TRIAGEOPS Lite ($0 Starter)\n\u00a9 2026 Gussform\n\nImportable 3-node starter webhook & ticket normalizer. Upgrade to TRIAGEOPS Pro for AI P1-P4 classification, SLA policy guardrails, Slack escalation, Helpdesk API sync, Gmail auto-drafts, and Google Sheets SLA audit logging.",
+        "height": 220,
+        "width": 520,
+        "color": 5
+      },
+      "id": "3cab715f-c76e-5db9-bd18-db7442bec354",
+      "name": "Sticky Note \u2014 TRIAGEOPS Lite",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-ticket-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "426cb6d2-8f8b-5330-9480-b42bce0a2005",
+      "name": "Support Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ],
+      "webhookId": "1d3def2b-a4e1-5fc9-9eb7-788b1974d504"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst subject = String(body.subject || 'Untitled Ticket').trim();\nconst message = String(body.message || body.description || '').trim();\nconst customerEmail = String(body.customer_email || 'unknown@example.com').toLowerCase();\nconst planTier = String(body.plan_tier || 'starter').toLowerCase();\nconst ticketId = String(body.ticket_id || `tkt_${Date.now()}`);\nreturn [{ json: { ticket_id: ticketId, subject, message, customer_email: customerEmail, plan_tier: planTier, received_at: new Date().toISOString() } }];"
+      },
+      "id": "16f1f32d-88d8-5204-b3ca-a04ca401682b",
+      "name": "Normalize & Deduplicate Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, normalized: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "5d72e28e-1a14-5dd8-b7f4-36d2479e466b",
+      "name": "Return Normalized Ticket",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Support Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize & Deduplicate Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize & Deduplicate Ticket": {
+      "main": [
+        [
+          {
+            "node": "Return Normalized Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "gussform-triageops-lite-v1"
+  },
+  "versionId": "d25f813e-cbd9-597b-ba41-7ab6700529af"
+}
